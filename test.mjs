@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker,{__test} from './backend-v02.js';
+test('six faces and approximate balance',()=>{const counts=Array(6).fill(0);for(let i=0;i<60000;i++){let r=__test.fairValue();assert.ok(r>=1&&r<=6);counts[r-1]++}for(let c of counts)assert.ok(Math.abs(c-10000)<600,counts.join(','))});
+test('skin whitelist and inline result id',()=>{assert.equal(__test.skinOf('invalid'),'amethyst');assert.equal(__test.skinOf('imperial'),'imperial');assert.equal(__test.skinFromResultId('sk:imperial:abcdefgh'),'imperial');assert.equal(__test.skinFromResultId('sk:imperial:!bad'),null)});
+test('bad roll idempotency key is rejected',async()=>{const req=new Request('https://example.com/api/roll',{method:'POST',body:JSON.stringify({skin:'amethyst'})});const r=await worker.fetch(req,{});assert.equal(r.status,400)});
+test('webhook must be configured and health reflects missing secrets',async()=>{let r=await worker.fetch(new Request('https://example.com/telegram/webhook',{method:'POST'}),{});assert.equal(r.status,503);let health=await (await worker.fetch(new Request('https://example.com/health'),{})).json();assert.equal(health.botConfigured,false);});
+test('non-looping transparent GIF endpoint returns valid GIF header',async()=>{const r=await worker.fetch(new Request('https://example.com/media/amethyst/4.gif'),{});assert.equal(r.status,200);assert.equal(r.headers.get('Content-Type'),'image/gif');const data=new Uint8Array(await r.arrayBuffer());assert.equal(new TextDecoder().decode(data.slice(0,6)),'GIF89a');assert.ok(data.length>1000);assert.equal(data[data.length-1],0x3b)});

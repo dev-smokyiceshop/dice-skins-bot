@@ -1,0 +1,11 @@
+{
+  "name": "dice-skins-bot",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node --check worker.js",
+    "test": "node --test test.mjs"
+  }
+}
